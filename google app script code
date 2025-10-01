@@ -1,0 +1,55 @@
+function sendConfirmation(e) {
+
+  var response = e.values;  
+  var name = response[1];   
+  var email = response[2];  
+  var meal = response[3];   
+
+  
+  var subject = "Your Thetta Mess Order Confirmation";
+  var body = "Hello " + name + ",\n\nYour order for " + meal + " has been received. 🍲\n\nThank you for using Thetta Mess!";
+  
+  
+  MailApp.sendEmail(email, subject, body);
+}
+
+
+function sendDailySummaryWithCalendar() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  
+  var breakfastCount = 0, lunchCount = 0, dinnerCount = 0;
+  
+  for (var i = 1; i < data.length; i++) {
+    var meal = data[i][3];
+    if (!meal) continue;
+    if (meal.toLowerCase().includes("breakfast")) breakfastCount++;
+    if (meal.toLowerCase().includes("lunch")) lunchCount++;
+    if (meal.toLowerCase().includes("dinner")) dinnerCount++;
+  }
+  
+  var subject = "Thetta Mess - Daily Order Summary";
+  var body = "Today's Orders:\n🍳 Breakfast: " + breakfastCount +
+             "\n🍛 Lunch: " + lunchCount +
+             "\n🍽 Dinner: " + dinnerCount;
+  
+  
+  MailApp.sendEmail("messprovider@example.com", subject, body);
+  
+  
+  var calendar = CalendarApp.getDefaultCalendar(); 
+  var eventTitle = "Thetta Mess Daily Summary";
+  var eventDescription = body;
+  
+  
+  var now = new Date();
+  var startTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0);
+  var endTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 10);
+  
+  
+  calendar.createEvent(eventTitle, startTime, endTime, {
+    description: eventDescription,
+    guests: "messprovider@example.com",
+    sendInvites: true
+  });
+}
